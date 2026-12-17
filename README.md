@@ -177,3 +177,66 @@ Do not add code, screenshots, notebooks or other files inside `submission/`. You
 4. **Honest reporting.** If something does not work, say so in your report. Honest engineering and clear reasoning are valued more than artificially impressive results.
 
 This assignment tests how you approach a real-world AI engineering problem. A perfect, production-ready system is not expected. We want to see whether you can break down a problem, make sensible technical decisions, build a working solution, evaluate it honestly and understand its limitations.
+
+---
+
+## 8. Local Setup and Usage
+
+### Python environment
+
+Requires **Python 3.10+**.
+
+```bash
+python -m venv .venv
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### Environment configuration
+
+Copy `.env.example` to `.env` and fill in your values (never commit `.env`):
+
+```bash
+cp .env.example .env
+```
+
+Key variables:
+- `GEMINI_API_KEY`: Google Gemini API key (required for live `predict` runs).
+- `GEMINI_MODEL`: Gemini model identifier (default: `gemini-3.8-flash`).
+- `GEMINI_TEMPERATURE`: Sampling temperature (default: `0.0`).
+- `GEMINI_TIMEOUT_SECONDS`: Per-request timeout in seconds (default: `12.0`).
+- `GEMINI_INPUT_PRICE_PER_1M` / `GEMINI_OUTPUT_PRICE_PER_1M`: Optional USD per 1M token pricing overrides.
+- `EMBEDDING_MODEL`: Local FastEmbed model (default: `BAAI/bge-small-en-v1.5`).
+- `CANDIDATE_NAME`: Candidate name written to `submission/metrics.json` by `evaluate`.
+
+### First-run local embedding model download
+
+The `index` command and hybrid retriever run 100% locally on CPU using `fastembed` with `BAAI/bge-small-en-v1.5` (~67 MB quantized ONNX model). On the first run, FastEmbed downloads and caches the model locally from Hugging Face; subsequent runs reuse the local cache with no network calls. Model download and index-building time are separate from per-ticket prediction latency.
+
+### Required CLI commands
+
+Run from the repository root:
+
+```bash
+python -m solution index --tickets data/tickets/past_tickets.json
+python -m solution predict --input my_tickets.jsonl --output predictions.jsonl
+python -m solution evaluate --gold data/tickets/practice_tickets.json --out submission/metrics.json
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role client
+python -m solution view --predictions predictions.jsonl --ticket-id T-90001 --role developer --user dev_17 --assigned-to dev_17
+```
+
+### Offline retrieval diagnostics
+
+```bash
+python -m solution.evaluation.retrieval_diagnostics --index-dir index --practice data/tickets/practice_tickets.json
+```
+
+### Running tests
+
+```bash
+python -m pytest -q
+```

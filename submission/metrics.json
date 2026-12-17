@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "candidate_name": "ABHINAV NIRAPURE",
+  "dataset": "practice_tickets.json",
+  "n_tickets": 20,
+  "metrics": {
+    "solvability_accuracy": 0.75,
+    "clarity_f1": 0.9091,
+    "technical_routing_f1": 0.6667,
+    "citation_hit_rate": 0.7333,
+    "avg_cost_usd_per_ticket": 0.001
+  }
+}
